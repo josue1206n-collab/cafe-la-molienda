@@ -1,0 +1,35 @@
+function doGet() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Hoja 1");
+  const data = sheet.getDataRange().getValues();
+  
+  const headers = data[0];
+  const rows = data.slice(1);
+  
+  let menu = {
+    cafes: [],
+    desayunos: [],
+    platos: [],
+    postres: []
+  };
+  
+  rows.forEach(row => {
+    let item = {};
+    headers.forEach((header, i) => {
+      item[header] = row[i];
+    });
+    
+    if(menu[item.categoria]) {
+      menu[item.categoria].push({
+        name: item.nombre,
+        description: item.descripcion,
+        price: item.precio,
+        isNew: item.nuevo,
+        vegan: item.vegano
+      });
+    }
+  });
+  
+  return ContentService
+    .createTextOutput(JSON.stringify(menu))
+    .setMimeType(ContentService.MimeType.JSON);
+}
